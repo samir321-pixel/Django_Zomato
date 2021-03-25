@@ -7,4 +7,4 @@ class User(AbstractUser):
     is_admin = models.BooleanField(default=False)
     is_restaurant_owner = models.BooleanField(default=False)
     is_customer = models.BooleanField(default=True)
-    is_employee = models.BooleanField(default=True)
+    is_zomato_employee = models.BooleanField(default=True)

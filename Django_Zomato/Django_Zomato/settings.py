@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'allauth',
     'allauth.account',
     'users',
+    'zomato_employee'
 ]
 
 MIDDLEWARE = [
