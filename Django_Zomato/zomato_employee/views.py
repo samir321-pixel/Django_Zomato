@@ -12,7 +12,7 @@ from users.models import User
 
 
 class ManageZomatoEmployeeViewSets(generics.ListAPIView):
-    queryset = Zomato_Employee.objects.all().order_by('-created_at')
+    queryset = ZomatoEmployee.objects.all().order_by('-created_at')
     serializer_class = ZomatoEmployeeSerializers
 
     def list(self, request, *args, **kwargs):
@@ -22,7 +22,7 @@ class ManageZomatoEmployeeViewSets(generics.ListAPIView):
 
 
 class ManageZomatoEmployeeUpdateViewSets(generics.RetrieveUpdateAPIView):
-    queryset = Zomato_Employee.objects.all().order_by('-created_at')
+    queryset = ZomatoEmployee.objects.all().order_by('-created_at')
     serializer_class = ZomatoEmployeeSerializers
 
     def destroy(self, request, *args, **kwargs):
