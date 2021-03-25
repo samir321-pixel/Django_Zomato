@@ -39,6 +39,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.sites',
     'drf_yasg',
+    'phone_field',
+    'localflavor',
     'zomato_admin',
     'rest_framework',
     'rest_framework.authtoken',
