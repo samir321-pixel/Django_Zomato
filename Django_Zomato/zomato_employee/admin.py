@@ -3,4 +3,5 @@ from django.contrib import admin
 # Register your models here.
 from .models import *
 
-admin.site.register(Zomato_Employee)
+admin.site.register(ZomatoEmployee)
+admin.site.register(ZomatoEmployeeNotification)

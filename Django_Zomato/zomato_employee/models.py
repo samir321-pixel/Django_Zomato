@@ -16,7 +16,7 @@ id_proof = (
 )
 
 
-class Zomato_Employee(models.Model):
+class ZomatoEmployee(models.Model):
     user = models.ForeignKey("users.User", on_delete=models.CASCADE, null=True, blank=True)
     first_name = models.CharField(max_length=200, unique=True)
     middle_name = models.CharField(max_length=200)
@@ -47,8 +47,8 @@ class Zomato_Employee(models.Model):
         return "{} {}".format(self.user, self.salary)
 
 
-class Zomato_Employee_Notification(models.Model):
-    zomato_employee = models.ForeignKey(Zomato_Employee, on_delete=models.CASCADE, null=True, blank=True)
+class ZomatoEmployeeNotification(models.Model):
+    zomato_employee = models.ForeignKey(ZomatoEmployee, on_delete=models.CASCADE, null=True, blank=True)
     message = models.TextField()
     created_at = models.DateTimeField(auto_now=True)
     updated_at = models.DateTimeField(auto_now_add=True)
