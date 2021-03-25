@@ -45,3 +45,11 @@ class Zomato_Employee(models.Model):
 
     def __str__(self):
         return "{} {}".format(self.user, self.salary)
+
+
+class Zomato_Employee_Notification(models.Model):
+    zomato_employee = models.ForeignKey(Zomato_Employee, on_delete=models.CASCADE, null=True, blank=True)
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
+    seen = models.BooleanField(default=False)
