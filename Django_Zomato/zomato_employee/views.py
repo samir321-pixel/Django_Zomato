@@ -96,4 +96,7 @@ class ZomatoEmployeeSignup(generics.CreateAPIView):
             #                                      email=data.email, from_email=EMAIL_HOST_USER)
             return Response(serializer.data, status=201)
         else:
+            f = open('logs/zomato_employee/{}.txt'.format(self.request.data['first_name']), 'w+')
+            f.write("Failed to create employee for {}.".format(self.request.data['first_name']))
+            f.close()
             return Response(serializer.errors, status=400)
