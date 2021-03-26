@@ -7,8 +7,12 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from django.core.exceptions import ObjectDoesNotExist
 from rest_framework.filters import SearchFilter
-
+import qrcode
+from io import BytesIO
+from django.core.files import File
+from PIL import Image, ImageDraw
 from users.models import User
+from django.db import IntegrityError
 
 
 class ManageZomatoEmployeeViewSets(generics.ListAPIView):
@@ -53,3 +57,40 @@ class ManageZomatoEmployeeUpdateViewSets(generics.RetrieveUpdateAPIView):
                 return Response(serializer.errors, status=401)
         else:
             return Response({"NO_ACCESS": "Access Denied"}, status=401)
+
+
+class ZomatoEmployeeSignup(generics.CreateAPIView):
+    queryset = ZomatoEmployee.objects.all().order_by('-created_at')
+    serializer_class = ZomatoEmployeeSerializers
+
+    def create(self, request, *args, **kwargs):
+        try:
+            user = User.objects.create_user(username=self.request.data['first_name'],
+                                            last_name=self.request.data['last_name'],
+                                            first_name=self.request.data['first_name'],
+                                            password=self.request.data['password'],
+                                            email=self.request.data['email'],
+                                            is_zomato_employee=True)
+            try:
+                qrcode_img = qrcode.make(self.request.data['first_name'] + " student")
+                canvas = Image.new('RGB', (290, 290), 'white')
+                draw = ImageDraw.Draw(canvas)
+                canvas.paste(qrcode_img)
+                username = self.request.data['first_name']
+                fname = f'zomato_code-{username}' + '.png'
+                buffer = BytesIO()
+                canvas.save(buffer, 'PNG')
+                user.qr_code.save(fname, File(buffer), save=True)
+                canvas.close()
+            except:
+                pass
+        except IntegrityError:
+            return Response({"USER_EXISTS": "User already exists with this phone number"}, status=400)
+        serializer = self.get_serializer(data=self.request.data)
+        if serializer.is_valid(raise_exception=True):
+            data = serializer.save(user=user, active=True)
+            # StudentNotification.student_register(self=self, student=data, student_name=data.first_name,
+            #                                      email=data.email, from_email=EMAIL_HOST_USER)
+            return Response(serializer.data, status=201)
+        else:
+            return Response(serializer.errors, status=400)
