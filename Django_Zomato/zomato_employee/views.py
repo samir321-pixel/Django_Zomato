@@ -71,7 +71,13 @@ class ZomatoEmployeeSignup(generics.CreateAPIView):
                                             password=self.request.data['password'],
                                             email=self.request.data['email'],
                                             is_zomato_employee=True)
+        except IntegrityError:
+            return Response({"USER_EXISTS": "User already exists with this phone number"}, status=400)
+        serializer = self.get_serializer(data=self.request.data)
+        if serializer.is_valid(raise_exception=True):
+            data = serializer.save(user=user, active=True)
             try:
+                query=ZomatoEmployee.objects.get(user=user)
                 qrcode_img = qrcode.make(self.request.data['first_name'] + "zomato_employee")
                 canvas = Image.new('RGB', (290, 290), 'white')
                 draw = ImageDraw.Draw(canvas)
@@ -80,15 +86,12 @@ class ZomatoEmployeeSignup(generics.CreateAPIView):
                 fname = f'zomato_code-{username}' + '.png'
                 buffer = BytesIO()
                 canvas.save(buffer, 'PNG')
-                user.qr_code.save(fname, File(buffer), save=True)
+                query.qr_code.save(fname, File(buffer), save=True)
                 canvas.close()
-            except:
-                pass
-        except IntegrityError:
-            return Response({"USER_EXISTS": "User already exists with this phone number"}, status=400)
-        serializer = self.get_serializer(data=self.request.data)
-        if serializer.is_valid(raise_exception=True):
-            data = serializer.save(user=user, active=True)
+            except Exception as e:
+                f = open('logs/zomato_employee/{}.txt'.format(self.request.data['first_name']), 'w+')
+                f.write("Failed to send mail. {}".format(e))
+                f.close()
             # StudentNotification.student_register(self=self, student=data, student_name=data.first_name,
             #                                      email=data.email, from_email=EMAIL_HOST_USER)
             return Response(serializer.data, status=201)

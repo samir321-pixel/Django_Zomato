@@ -35,13 +35,14 @@ class ZomatoEmployee(models.Model):
     id_proof = models.CharField(max_length=30, choices=id_proof)
     id_proof_file = models.FileField(upload_to="Zomato_Employee/id_proof_file")
     resume = models.FileField(upload_to="Zomato_Employee/Resume")
-    joining_date = models.DateField()
+    joining_date = models.DateField(auto_now=True)
     salary = MoneyField(default=0, default_currency='INR', max_digits=11, null=True, blank=True)
     salary_due_date = models.DateField()
     releasing_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now=True)
     updated_at = models.DateTimeField(auto_now_add=True)
     get_notified = models.BooleanField(default=True)
+    password=models.CharField(max_length=300)
     qr_code = models.ImageField(upload_to='media/zomato_employee/qr_codes', blank=True)
 
     def __str__(self):
