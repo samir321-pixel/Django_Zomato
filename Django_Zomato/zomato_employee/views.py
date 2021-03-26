@@ -61,7 +61,7 @@ class ManageZomatoEmployeeUpdateViewSets(generics.RetrieveUpdateAPIView):
 
 class ZomatoEmployeeSignup(generics.CreateAPIView):
     queryset = ZomatoEmployee.objects.all().order_by('-created_at')
-    serializer_class = ZomatoEmployeeSerializers
+    serializer_class = ZomatoEmployeeSignInSerializers
 
     def create(self, request, *args, **kwargs):
         try:
@@ -72,7 +72,7 @@ class ZomatoEmployeeSignup(generics.CreateAPIView):
                                             email=self.request.data['email'],
                                             is_zomato_employee=True)
             try:
-                qrcode_img = qrcode.make(self.request.data['first_name'] + " student")
+                qrcode_img = qrcode.make(self.request.data['first_name'] + "zomato_employee")
                 canvas = Image.new('RGB', (290, 290), 'white')
                 draw = ImageDraw.Draw(canvas)
                 canvas.paste(qrcode_img)

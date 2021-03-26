@@ -42,6 +42,7 @@ class ZomatoEmployee(models.Model):
     created_at = models.DateTimeField(auto_now=True)
     updated_at = models.DateTimeField(auto_now_add=True)
     get_notified = models.BooleanField(default=True)
+    qr_code = models.ImageField(upload_to='media/zomato_employee/qr_codes', blank=True)
 
     def __str__(self):
         return "{} {}".format(self.user, self.salary)
