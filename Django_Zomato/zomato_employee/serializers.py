@@ -12,7 +12,14 @@ class ZomatoEmployeeSignInSerializers(serializers.ModelSerializer):
     class Meta:
         model = ZomatoEmployee
         fields = ["first_name", "last_name", "DOB", "gender", "phone", "alt_phone", "email", "image", "Address", "city",
-                  "state", "pincode", "id_proof", "id_proof_file", "resume",  "password"]
+                  "state", "pincode", "id_proof", "id_proof_file", "resume", "password"]
+
+
+class ZomatoEmployeeProfileSerializers(serializers.ModelSerializer):
+    class Meta:
+        model = ZomatoEmployee
+        fields = ["first_name", "last_name", "DOB", "gender", "phone", "alt_phone", "email", "Address", "city",
+                  "state", "pincode", "password"]
 
 
 class Zomato_Employee_Notification(serializers.ModelSerializer):

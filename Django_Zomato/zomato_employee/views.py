@@ -105,14 +105,32 @@ class ZomatoEmployeeSignup(generics.CreateAPIView):
             return Response(serializer.errors, status=400)
 
 
-class ZomatoEmployeeProfile(generics.ListAPIView):
+class ZomatoEmployeeProfile(generics.ListAPIView, generics.UpdateAPIView):
     queryset = ZomatoEmployee.objects.all().order_by('-created_at')
-    serializer_class = ZomatoEmployeeSignInSerializers
+    serializer_class = ZomatoEmployeeProfileSerializers
 
     def list(self, request, *args, **kwargs):
         if self.request.user.is_zomato_employee:
             query = ZomatoEmployee.objects.get(user=self.request.user)
             serializer = self.get_serializer(query)
             return Response(serializer.data, status=status.HTTP_200_OK)
+        else:
+            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
+
+    def update(self, request, *args, **kwargs):
+        if self.request.user.is_zomato_employee:
+            try:
+                instance = ZomatoEmployee.objects.get(user=self.request.user)
+            except ObjectDoesNotExist:
+                return Response({"DOES_NOT_EXIST": "Does not exist"}, status=status.HTTP_404_NOT_FOUND)
+            serializer = self.get_serializer(instance, data=self.request.data, partial=True)
+            if serializer.is_valid(raise_exception=True):
+                serializer.save()
+                return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+            else:
+                f = open('logs/zomato_employee/{}.txt'.format(self.request.data['first_name']), 'w+')
+                f.write("Failed to update employee data for {}.".format(self.request.data['first_name']))
+                f.close()
+                return Response(serializer.errors, status=status.HTTP_304_NOT_MODIFIED)
         else:
             return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
