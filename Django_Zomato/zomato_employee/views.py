@@ -125,6 +125,10 @@ class ZomatoEmployeeProfile(generics.ListAPIView, generics.UpdateAPIView):
                 return Response({"DOES_NOT_EXIST": "Does not exist"}, status=status.HTTP_404_NOT_FOUND)
             serializer = self.get_serializer(instance, data=self.request.data, partial=True)
             if serializer.is_valid(raise_exception=True):
+                if serializer.validated_data.get('first_name'):
+                    user_query = User.objects.get(id=instance.user.id)
+                    user_query.username = serializer.validated_data.get('first_name')
+                    user_query.save()
                 serializer.save()
                 return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
             else:
