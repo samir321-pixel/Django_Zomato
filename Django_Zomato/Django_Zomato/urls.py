@@ -40,4 +40,5 @@ urlpatterns = [
     path('rest-auth/', include('rest_auth.urls')),
     path('rest-auth/registration/', include('rest_auth.registration.urls')),
     path('zomato_admin/', include('zomato_employee.urls')),
+    path('zomato_customer/', include('zomato_customer.urls')),
 ]

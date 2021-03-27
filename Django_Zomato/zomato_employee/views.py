@@ -43,7 +43,7 @@ class ManageZomatoEmployeeUpdateViewSets(generics.RetrieveUpdateAPIView):
             instance.delete()
             return Response({"Employee Deleted": "Access Granted"}, status=200)
         else:
-            return Response({"NO_ACCESS": "Access Denied"}, status=401)
+            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
 
     def update(self, request, *args, **kwargs):
         if self.request.user.is_superuser or self.request.user.is_admin:
@@ -58,7 +58,7 @@ class ManageZomatoEmployeeUpdateViewSets(generics.RetrieveUpdateAPIView):
             else:
                 return Response(serializer.errors, status=401)
         else:
-            return Response({"NO_ACCESS": "Access Denied"}, status=401)
+            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
 
 
 class ZomatoEmployeeSignup(generics.CreateAPIView):
@@ -74,7 +74,8 @@ class ZomatoEmployeeSignup(generics.CreateAPIView):
                                             email=self.request.data['email'],
                                             is_zomato_employee=True, is_customer=False)
         except IntegrityError:
-            return Response({"USER_EXISTS": "User already exists with this phone number"}, status=400)
+            return Response({"USER_EXISTS": "User already exists with this phone number"},
+                            status=status.HTTP_406_NOT_ACCEPTABLE)
         serializer = self.get_serializer(data=self.request.data)
         if serializer.is_valid(raise_exception=True):
             data = serializer.save(user=user, active=True)
@@ -102,7 +103,7 @@ class ZomatoEmployeeSignup(generics.CreateAPIView):
             f = open('logs/zomato_employee/{}.txt'.format(self.request.data['first_name']), 'w+')
             f.write("Failed to create employee for {}.".format(self.request.data['first_name']))
             f.close()
-            return Response(serializer.errors, status=400)
+            return Response(serializer.errors, status=status.HTTP_406_NOT_ACCEPTABLE)
 
 
 class ZomatoEmployeeProfile(generics.ListAPIView, generics.UpdateAPIView):
