@@ -2,7 +2,7 @@ from django.shortcuts import render
 from .models import *
 from .serializers import *
 from datetime import datetime
-from rest_framework import generics, viewsets
+from rest_framework import generics, viewsets, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from django.core.exceptions import ObjectDoesNotExist
@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from users.models import User
 from django.db import IntegrityError
 
-from ..Django_Zomato.settings import EMAIL_HOST_USER
+from Django_Zomato.settings import EMAIL_HOST_USER
 
 
 class ManageZomatoEmployeeViewSets(generics.ListAPIView):
@@ -94,11 +94,25 @@ class ZomatoEmployeeSignup(generics.CreateAPIView):
                 f = open('logs/zomato_employee/{}.txt'.format(self.request.data['first_name']), 'w+')
                 f.write("Failed to create QR code for  {}.".format(e))
                 f.close()
-            ZomatoEmployeeNotification.employee_register(self=self, zomato_employee=data, zomato_employee_name=data.first_name,
-                                                 email=data.email, from_email=EMAIL_HOST_USER)
+            ZomatoEmployeeNotification.employee_register(self=self, zomato_employee=data,
+                                                         zomato_employee_name=data.first_name,
+                                                         email=data.email, from_email=EMAIL_HOST_USER)
             return Response(serializer.data, status=201)
         else:
             f = open('logs/zomato_employee/{}.txt'.format(self.request.data['first_name']), 'w+')
             f.write("Failed to create employee for {}.".format(self.request.data['first_name']))
             f.close()
             return Response(serializer.errors, status=400)
+
+
+class ZomatoEmployeeProfile(generics.ListAPIView):
+    queryset = ZomatoEmployee.objects.all().order_by('-created_at')
+    serializer_class = ZomatoEmployeeSignInSerializers
+
+    def list(self, request, *args, **kwargs):
+        if self.request.user.is_zomato_employee:
+            query = ZomatoEmployee.objects.get(user=self.request.user)
+            serializer = self.get_serializer(query)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        else:
+            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
