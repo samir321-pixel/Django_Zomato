@@ -50,6 +50,6 @@ class ZomatoCustomerNotification(models.Model):
         try:
             send_mail(subject, message, from_email, [email])
         except Exception as e:
-            f = open('logs/zomato_employee/{}.txt'.format(zomato_customer_name), 'w+')
+            f = open('logs/zomato_customer/{}.txt'.format(zomato_customer_name), 'w+')
             f.write("Failed to send Mail to {}  {}.".format(zomato_customer_name, e))
             f.close()

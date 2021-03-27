@@ -27,3 +27,48 @@ class ManageCustomerEmployeeViewSets(generics.ListAPIView):
             return Response(serializer.data, status=status.HTTP_200_OK)
         else:
             return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
+
+
+class ZomatoCustomerSignup(generics.CreateAPIView):
+    queryset = ZomatoCustomer.objects.all().order_by('-created_at')
+    serializer_class = ZomatoCustomerSignInSerializers
+
+    def create(self, request, *args, **kwargs):
+        try:
+            user = User.objects.create_user(username=self.request.data['first_name'],
+                                            last_name=self.request.data['last_name'],
+                                            first_name=self.request.data['first_name'],
+                                            password=self.request.data['password'],
+                                            email=self.request.data['email'],
+                                            is_customer=False)
+        except IntegrityError:
+            return Response({"USER_EXISTS": "User already exists with this phone number"},
+                            status=status.HTTP_406_NOT_ACCEPTABLE)
+        serializer = self.get_serializer(data=self.request.data)
+        if serializer.is_valid(raise_exception=True):
+            data = serializer.save(user=user, active=True)
+            try:
+                query = ZomatoCustomer.objects.get(user=user)
+                qrcode_img = qrcode.make(self.request.data['first_name'] + "zomato_customer")
+                canvas = Image.new('RGB', (290, 290), 'white')
+                draw = ImageDraw.Draw(canvas)
+                canvas.paste(qrcode_img)
+                username = self.request.data['first_name']
+                fname = f'zomato_code-{username}' + '.png'
+                buffer = BytesIO()
+                canvas.save(buffer, 'PNG')
+                query.qr_code.save(fname, File(buffer), save=True)
+                canvas.close()
+            except Exception as e:
+                f = open('logs/zomato_customer/{}.txt'.format(self.request.data['first_name']), 'w+')
+                f.write("Failed to create QR code for  {}.".format(e))
+                f.close()
+            ZomatoCustomerNotification.employee_register(self=self, zomato_customer=data,
+                                                         zomato_customer_name=data.first_name,
+                                                         email=data.email, from_email=EMAIL_HOST_USER)
+            return Response(serializer.data, status=201)
+        else:
+            f = open('logs/zomato_customer/{}.txt'.format(self.request.data['first_name']), 'w+')
+            f.write("Failed to create employee for {}.".format(self.request.data['first_name']))
+            f.close()
+            return Response(serializer.errors, status=status.HTTP_406_NOT_ACCEPTABLE)
