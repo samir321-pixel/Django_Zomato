@@ -23,7 +23,28 @@ class ZomatoRestaurant(models.Model):
     updated_at = models.DateTimeField(auto_now_add=True)
     get_notified = models.BooleanField(default=True)
     password = models.CharField(max_length=300)
+    rating = models.IntegerField(default=0)
     qr_code = models.ImageField(upload_to='media/zomato_restaurant/qr_codes', blank=True)
 
     def __str__(self):
         return "{} {}".format(self.user, self.restaurant_name)
+
+
+class ZomatoRestaurantNotification(models.Model):
+    zomato_restaurant = models.ForeignKey(ZomatoRestaurant, on_delete=models.CASCADE, null=True, blank=True)
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
+    seen = models.BooleanField(default=False)
+
+    def restaurant_register(self, zomato_restaurant, zomato_restaurant_name, email, from_email):
+        subject = "Registration Successful"
+        message = "Hi {}, your registration is successful we will review your restaurant soon and get back to you.".format(
+            zomato_restaurant)
+        ZomatoRestaurantNotification.objects.create(zomato_restaurant=zomato_restaurant, message=message)
+        try:
+            send_mail(subject, message, from_email, [email])
+        except Exception as e:
+            f = open('logs/zomato_customer/{}.txt'.format(zomato_restaurant), 'w+')
+            f.write("Failed to send Mail to {}  {}.".format(zomato_restaurant_name, e))
+            f.close()
