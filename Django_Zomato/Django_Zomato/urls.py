@@ -39,9 +39,10 @@ urlpatterns = [
                                  cache_timeout=0), name='schema-swagger-ui'),
     path('rest-auth/', include('rest_auth.urls')),
     path('rest-auth/registration/', include('rest_auth.registration.urls')),
-    path('zomato_admin/', include('zomato_employee.urls')),
+    path('zomato_employee/', include('zomato_employee.urls')),
     path('zomato_customer/', include('zomato_customer.urls')),
     path('zomato_restaurant/', include('zomato_restaurant.urls')),
+    path('zomato_admin/', include('zomato_admin.urls')),
 ]
 urlpatterns += static(settings.MEDIA_URL,
                       document_root=settings.MEDIA_ROOT)

@@ -17,7 +17,7 @@ from django.db import IntegrityError
 from Django_Zomato.settings import EMAIL_HOST_USER
 
 
-class ManageCustomerEmployeeViewSets(generics.ListAPIView):
+class ManageCustomerViewSets(generics.ListAPIView):
     queryset = ZomatoCustomer.objects.all().order_by('-created_at')
     serializer_class = ZomatoCustomerSerializers
 
