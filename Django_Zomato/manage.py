@@ -2,7 +2,8 @@
 """Django's command-line utility for administrative tasks."""
 import os
 import sys
-import cowsay
+from pyfiglet import Figlet
+
 
 def main():
     """Run administrative tasks."""
@@ -16,7 +17,10 @@ def main():
             "forget to activate a virtual environment?"
         ) from exc
 
-    cowsay.daemon("Welcome To Django Zomato")
+    c_text = Figlet(font="slant")
+    os.system("cls")
+    os.system("mode con: cols:75 lines:30")
+    print(c_text.renderText("S A M I R"))
     execute_from_command_line(sys.argv)
 
 
