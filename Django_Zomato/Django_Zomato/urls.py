@@ -41,6 +41,7 @@ urlpatterns = [
     path('rest-auth/registration/', include('rest_auth.registration.urls')),
     path('zomato_admin/', include('zomato_employee.urls')),
     path('zomato_customer/', include('zomato_customer.urls')),
+    path('zomato_restaurant/', include('zomato_restaurant.urls')),
 ]
 urlpatterns += static(settings.MEDIA_URL,
                       document_root=settings.MEDIA_ROOT)

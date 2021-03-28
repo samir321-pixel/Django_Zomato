@@ -9,7 +9,6 @@ from djmoney.models.fields import MoneyField
 class ZomatoRestaurant(models.Model):
     user = models.ForeignKey("users.User", on_delete=models.CASCADE, null=True, blank=True)
     restaurant_name = models.CharField(max_length=200, unique=True)
-    DOB = models.DateField()
     phone = PhoneField(blank=False, unique=True)
     email = models.EmailField(unique=True)
     image = models.ImageField(upload_to="media/Zomato_Restaurant/image")
@@ -17,6 +16,7 @@ class ZomatoRestaurant(models.Model):
     Address = models.CharField(max_length=200)
     city = models.CharField(max_length=20)
     state = INStateField(null=True, blank=True)
+    establish_date = models.DateField(auto_now=False)
     pincode = models.PositiveIntegerField(default=0)
     joining_date = models.DateField(auto_now=True)
     created_at = models.DateTimeField(auto_now=True)

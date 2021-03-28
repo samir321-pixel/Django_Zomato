@@ -28,7 +28,3 @@ class Zomato_Customer_Notification(serializers.ModelSerializer):
         fields = "__all__"
 
 
-class Zomato_Customer_Profile(serializers.ModelSerializer):
-    class Meta:
-        model = ZomatoCustomer
-        fields = "__all__"

@@ -11,24 +11,19 @@ class ZomatoRestaurantSerializers(serializers.ModelSerializer):
 class ZomatoRestaurantSignInSerializers(serializers.ModelSerializer):
     class Meta:
         model = ZomatoRestaurant
-        fields = ["first_name", "last_name", "DOB", "gender", "phone", "email", "Address", "city",
+        fields = ["restaurant_name", "establish_date", "phone", "email", "Address", "city",
                   "state", "pincode", "password"]
 
 
 class ZomatoRestaurantProfileSerializers(serializers.ModelSerializer):
     class Meta:
         model = ZomatoRestaurant
-        fields = ["first_name", "last_name", "DOB", "gender", "phone", "email", "Address", "city",
-                  "state", "pincode", "password" ,"updated_at", "created_at", "get_notified"]
+        fields = ["restaurant_name", "establish_date", "phone", "email", "Address", "city",
+                  "state", "pincode", "password", "updated_at", "created_at", "get_notified", "joining_date"]
 
 
-# class Zomato_Restaurant_Notification(serializers.ModelSerializer):
-#     class Meta:
-#         model = ZomatoRestaurant
-#         fields = "__all__"
-
-
-class Zomato_Restaurant_Profile(serializers.ModelSerializer):
+class Zomato_Restaurant_Notification(serializers.ModelSerializer):
     class Meta:
-        model = ZomatoRestaurant
+        model = ZomatoRestaurantNotification
         fields = "__all__"
+
