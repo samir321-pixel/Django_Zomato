@@ -18,6 +18,7 @@ gender_choices = (
 # Create your models here.
 class ZomatoAdmin(models.Model):
     user = models.ForeignKey("users.User", on_delete=models.CASCADE, null=True, blank=True)
+    unique_id = models.CharField(max_length=200, unique=True, editable=False, null=True, blank=True)
     first_name = models.CharField(max_length=200, unique=True)
     middle_name = models.CharField(max_length=200, blank=True)
     last_name = models.CharField(max_length=200)
@@ -52,8 +53,8 @@ class ZomatoAdminNotification(models.Model):
     seen = models.BooleanField(default=False)
 
     def admin_register(self, zomato_admin, zomato_admin_name, email, from_email):
-        subject = "Admin Registration Successful"
-        message = "Hi {}, New Admin has been added.".format(
+        subject = "Registration Successful"
+        message = "Hi {}, your registration is successful admin.".format(
             zomato_admin)
         ZomatoAdminNotification.objects.create(zomato_admin=zomato_admin, message=message)
         try:

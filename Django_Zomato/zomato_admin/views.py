@@ -16,6 +16,8 @@ from django.db import IntegrityError
 
 from Django_Zomato.settings import EMAIL_HOST_USER
 
+from .utils import Unique_Name
+
 
 class ManageAdminViewSets(viewsets.ModelViewSet):
     queryset = ZomatoAdmin.objects.all().order_by('-created_at')
@@ -32,7 +34,8 @@ class ManageAdminViewSets(viewsets.ModelViewSet):
     def create(self, request, *args, **kwargs):
         if self.request.user.is_superuser:
             try:
-                user = User.objects.create_user(username=self.request.data['first_name'],
+                username = Unique_Name(self=self)
+                user = User.objects.create_user(username=username,
                                                 last_name=self.request.data['last_name'],
                                                 first_name=self.request.data['first_name'],
                                                 password=self.request.data['password'],
@@ -43,14 +46,14 @@ class ManageAdminViewSets(viewsets.ModelViewSet):
                                 status=status.HTTP_406_NOT_ACCEPTABLE)
             serializer = self.get_serializer(data=self.request.data)
             if serializer.is_valid(raise_exception=True):
-                data = serializer.save(user=user, active=True)
+                data = serializer.save(user=user, active=True, unique_id=username)
                 try:
                     query = ZomatoAdmin.objects.get(user=user)
-                    qrcode_img = qrcode.make(self.request.data['first_name'] + "zomato_admin")
+                    qrcode_img = qrcode.make(username + "zomato_admin")
                     canvas = Image.new('RGB', (290, 290), 'white')
                     draw = ImageDraw.Draw(canvas)
                     canvas.paste(qrcode_img)
-                    username = self.request.data['first_name']
+                    username = username
                     fname = f'zomato_code-{username}' + '.png'
                     buffer = BytesIO()
                     canvas.save(buffer, 'PNG')
@@ -70,7 +73,6 @@ class ManageAdminViewSets(viewsets.ModelViewSet):
                 f.close()
                 return Response(serializer.errors, status=status.HTTP_406_NOT_ACCEPTABLE)
         return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
-
 
 # class ZomatoCustomerProfile(generics.ListAPIView, generics.UpdateAPIView):
 #     queryset = ZomatoCustomer.objects.all()
