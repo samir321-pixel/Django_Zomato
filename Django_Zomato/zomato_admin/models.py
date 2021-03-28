@@ -1,3 +1,64 @@
 from django.db import models
+from django.core.mail import send_mail
+from phone_field import PhoneField
+from localflavor.in_.models import INStateField
+from djmoney.models.fields import MoneyField
+
+id_proof = (
+    ("Aadhar Card", "Aadhar Card"),
+    ("Pan Card", "Pan Card"),
+)
+gender_choices = (
+    ("Male", "Male"),
+    ("Female", "Female"),
+    ("Other", "Other"),
+)
+
 
 # Create your models here.
+class ZomatoAdmin(models.Model):
+    user = models.ForeignKey("users.User", on_delete=models.CASCADE, null=True, blank=True)
+    first_name = models.CharField(max_length=200, unique=True)
+    middle_name = models.CharField(max_length=200, blank=True)
+    last_name = models.CharField(max_length=200)
+    DOB = models.DateField()
+    gender = models.CharField(max_length=10, choices=gender_choices)
+    phone = PhoneField(blank=False, unique=True)
+    alt_phone = PhoneField(blank=False)
+    email = models.EmailField(unique=True)
+    profile_photo = models.ImageField(upload_to="media/Zomato_Admins/image")
+    active = models.BooleanField(default=True)
+    Address = models.CharField(max_length=200)
+    city = models.CharField(max_length=20)
+    state = INStateField(null=True, blank=True)
+    pincode = models.PositiveIntegerField(default=0)
+    id_proof = models.CharField(max_length=30, choices=id_proof)
+    id_proof_file = models.FileField(upload_to="media/Zomato_Admins/id_proof_file")
+    created_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
+    get_notified = models.BooleanField(default=True)
+    password = models.CharField(max_length=300)
+    qr_code = models.ImageField(upload_to='media/Zomato_Admins/qr_codes', blank=True)
+
+    def __str__(self):
+        return "{} {}".format(self.user, self.first_name)
+
+
+class ZomatoAdminNotification(models.Model):
+    zomato_admin = models.ForeignKey(ZomatoAdmin, on_delete=models.CASCADE, null=True, blank=True)
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
+    seen = models.BooleanField(default=False)
+
+    def admin_register(self, zomato_admin, zomato_admin_name, email, from_email):
+        subject = "Admin Registration Successful"
+        message = "Hi {}, New Admin has been added.".format(
+            zomato_admin)
+        ZomatoAdminNotification.objects.create(zomato_admin=zomato_admin, message=message)
+        try:
+            send_mail(subject, message, from_email, [email])
+        except Exception as e:
+            f = open('logs/zomato_admin/{}.txt'.format(zomato_admin), 'w+')
+            f.write("Failed to send Mail to {}  {}.".format(zomato_admin_name, e))
+            f.close()
