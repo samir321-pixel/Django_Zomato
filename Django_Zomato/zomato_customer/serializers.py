@@ -19,7 +19,7 @@ class ZomatoCustomerProfileSerializers(serializers.ModelSerializer):
     class Meta:
         model = ZomatoCustomer
         fields = ["first_name", "last_name", "DOB", "gender", "phone", "email", "Address", "city",
-                  "state", "pincode", "password" "updated_at", "created_at", "get_notified", "active"]
+                  "state", "pincode", "password" ,"updated_at", "created_at", "get_notified"]
 
 
 class Zomato_Customer_Notification(serializers.ModelSerializer):

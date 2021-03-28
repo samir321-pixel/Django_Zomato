@@ -40,7 +40,7 @@ class ZomatoCustomerSignup(generics.CreateAPIView):
                                             first_name=self.request.data['first_name'],
                                             password=self.request.data['password'],
                                             email=self.request.data['email'],
-                                            is_customer=False)
+                                            is_customer=True)
         except IntegrityError:
             return Response({"USER_EXISTS": "User already exists with this phone number"},
                             status=status.HTTP_406_NOT_ACCEPTABLE)
@@ -63,12 +63,44 @@ class ZomatoCustomerSignup(generics.CreateAPIView):
                 f = open('logs/zomato_customer/{}.txt'.format(self.request.data['first_name']), 'w+')
                 f.write("Failed to create QR code for  {}.".format(e))
                 f.close()
-            ZomatoCustomerNotification.employee_register(self=self, zomato_customer=data,
+            ZomatoCustomerNotification.customer_register(self=self, zomato_customer=data,
                                                          zomato_customer_name=data.first_name,
                                                          email=data.email, from_email=EMAIL_HOST_USER)
-            return Response(serializer.data, status=201)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
         else:
             f = open('logs/zomato_customer/{}.txt'.format(self.request.data['first_name']), 'w+')
             f.write("Failed to create employee for {}.".format(self.request.data['first_name']))
             f.close()
             return Response(serializer.errors, status=status.HTTP_406_NOT_ACCEPTABLE)
+
+
+class ZomatoCustomerProfile(generics.ListAPIView, generics.UpdateAPIView):
+    queryset = ZomatoCustomer.objects.all()
+    serializer_class = ZomatoCustomerProfileSerializers
+
+    def list(self, request, *args, **kwargs):
+        if self.request.user.is_customer:
+            query = ZomatoCustomer.objects.get(user=self.request.user)
+            serializer = self.get_serializer(query)
+            return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+        else:
+            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
+
+    def update(self, request, *args, **kwargs):
+        if self.request.user.is_customer:
+            try:
+                instance = ZomatoCustomer.objects.get(user=self.request.user)
+            except ObjectDoesNotExist:
+                return Response({"DOES_NOT_EXIST": "Does not exist"}, status=status.HTTP_404_NOT_FOUND)
+            serializer = self.get_serializer(instance, data=self.request.data, partial=True)
+            if serializer.is_valid(raise_exception=True):
+                if serializer.validated_data.get('first_name'):
+                    user_query = User.objects.get(id=self.request.user.id)
+                    user_query.username = serializer.validated_data.get('first_name')
+                    user_query.save()
+                serializer.save(updated_at=datetime.now())
+                return Response(serializer.data, status=status.HTTP_200_OK)
+            else:
+                return Response(serializer.errors, status=status.HTTP_406_NOT_ACCEPTABLE)
+        else:
+            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)

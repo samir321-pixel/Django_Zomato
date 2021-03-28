@@ -19,7 +19,6 @@ def main():
 
     c_text = Figlet(font="slant")
     os.system("cls")
-    os.system("mode con: cols:75 lines:30")
     print(c_text.renderText("S A M I R"))
     execute_from_command_line(sys.argv)
 

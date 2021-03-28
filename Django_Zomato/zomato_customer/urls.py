@@ -6,5 +6,6 @@ from .views import *
 urlpatterns = [
     path('manage_zomato_customer/', ManageCustomerEmployeeViewSets.as_view()),
     path('signin_zomato_customer/', ZomatoCustomerSignup.as_view()),
+    path('zomato_customer_profile/', ZomatoCustomerProfile.as_view()),
 
 ]

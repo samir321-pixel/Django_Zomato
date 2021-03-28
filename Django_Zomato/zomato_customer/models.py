@@ -43,9 +43,9 @@ class ZomatoCustomerNotification(models.Model):
     updated_at = models.DateTimeField(auto_now_add=True)
     seen = models.BooleanField(default=False)
 
-    def employee_register(self, zomato_customer, zomato_customer_name, email, from_email):
+    def customer_register(self, zomato_customer, zomato_customer_name, email, from_email):
         subject = "Registration Successful"
-        message = "Hi {} your registration is successful now you can log in.".format(zomato_customer_name)
+        message = "Hi {}, your registration is successful now you can log in.".format(zomato_customer_name)
         ZomatoCustomerNotification.objects.create(zomato_customer=zomato_customer, message=message)
         try:
             send_mail(subject, message, from_email, [email])
