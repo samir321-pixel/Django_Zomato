@@ -3,8 +3,9 @@ from .views import *
 from django.urls import path, include
 
 router = routers.DefaultRouter()
-router.register("manage_admin", ManageAdminViewSets, "manage_admin")
+
 
 urlpatterns = [
-    path(r'', include(router.urls)),
+    path('admin_list', ManageAdminViewSets.as_view()),
+    path('create_admin', CreateAdminViewSets.as_view()),
 ]

@@ -11,8 +11,8 @@ class ZomatoAdminSerializers(serializers.ModelSerializer):
 class ZomatoAdminSignInSerializers(serializers.ModelSerializer):
     class Meta:
         model = ZomatoAdmin
-        fields = ["first_name", "last_name", "DOB", "gender", "phone", "email", "Address", "city",
-                  "state", "pincode", "password"]
+        fields = ["first_name", "last_name","middle_name", "DOB", "gender", "phone", "email", "Address", "city",
+                  "state", "pincode", "profile_photo", "id_proof", "id_proof_file"]
 
 
 class ZomatoAdminProfileSerializers(serializers.ModelSerializer):

@@ -16,10 +16,10 @@ from django.db import IntegrityError
 
 from Django_Zomato.settings import EMAIL_HOST_USER
 
-from .utils import Unique_Name
+from .utils import Unique_Name, Unique_Password
 
 
-class ManageAdminViewSets(viewsets.ModelViewSet):
+class ManageAdminViewSets(generics.ListAPIView):
     queryset = ZomatoAdmin.objects.all().order_by('-created_at')
     serializer_class = ZomatoAdminSerializers
     permission_classes = (IsAuthenticated,)
@@ -31,14 +31,21 @@ class ManageAdminViewSets(viewsets.ModelViewSet):
         else:
             return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
 
+
+class CreateAdminViewSets(generics.CreateAPIView):
+    queryset = ZomatoAdmin.objects.all().order_by('-created_at')
+    serializer_class = ZomatoAdminSignInSerializers
+    permission_classes = (IsAuthenticated,)
+
     def create(self, request, *args, **kwargs):
         if self.request.user.is_superuser:
             try:
                 username = Unique_Name(self=self)
+                password = Unique_Password(self=self)
                 user = User.objects.create_user(username=username,
                                                 last_name=self.request.data['last_name'],
                                                 first_name=self.request.data['first_name'],
-                                                password=self.request.data['password'],
+                                                password=password,
                                                 email=self.request.data['email'],
                                                 is_admin=True)
             except IntegrityError:
@@ -46,7 +53,7 @@ class ManageAdminViewSets(viewsets.ModelViewSet):
                                 status=status.HTTP_406_NOT_ACCEPTABLE)
             serializer = self.get_serializer(data=self.request.data)
             if serializer.is_valid(raise_exception=True):
-                data = serializer.save(user=user, active=True, unique_id=username)
+                data = serializer.save(user=user, active=True, unique_id=username, password=password)
                 try:
                     query = ZomatoAdmin.objects.get(user=user)
                     qrcode_img = qrcode.make(username + "zomato_admin")

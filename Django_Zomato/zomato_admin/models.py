@@ -38,11 +38,11 @@ class ZomatoAdmin(models.Model):
     created_at = models.DateTimeField(auto_now=True)
     updated_at = models.DateTimeField(auto_now_add=True)
     get_notified = models.BooleanField(default=True)
-    password = models.CharField(max_length=300)
+    password = models.CharField(max_length=300, unique=True, null=True, blank=True)
     qr_code = models.ImageField(upload_to='media/Zomato_Admins/qr_codes', blank=True)
 
     def __str__(self):
-        return "{} {}".format(self.user, self.first_name)
+        return "{} {} {}".format(self.unique_id, self.first_name, self.password)
 
 
 class ZomatoAdminNotification(models.Model):
