@@ -17,7 +17,7 @@ from django.db import IntegrityError
 from Django_Zomato.settings import EMAIL_HOST_USER
 
 
-class ManageRestaurantEmployeeViewSets(generics.ListAPIView):
+class ManageRestaurantViewSets(generics.ListAPIView):
     queryset = ZomatoRestaurant.objects.all().order_by('-created_at')
     serializer_class = ZomatoRestaurantSerializers
 
@@ -27,6 +27,37 @@ class ManageRestaurantEmployeeViewSets(generics.ListAPIView):
             return Response(serializer.data, status=status.HTTP_200_OK)
         else:
             return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
+
+
+class ManageRestaurantUpdateViewSets(generics.RetrieveUpdateAPIView):
+    queryset = ZomatoRestaurant.objects.all().order_by('-created_at')
+    serializer_class = ZomatoRestaurantSerializers
+
+    def update(self, request, *args, **kwargs):
+        if self.request.user.is_superuser or self.request.user.is_admin:
+            try:
+                instance = ZomatoRestaurant.objects.get(id=self.kwargs["id"])
+            except ObjectDoesNotExist:
+                return Response({"DOES_NOT_EXIST": "Does not exist"}, status=400)
+            serializer = ZomatoRestaurantSerializers(instance, data=self.request.data, partial=True)
+            if serializer.is_valid(raise_exception=True):
+                serializer.save(updated_at=datetime.now())
+                return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+            else:
+                return Response(serializer.errors, status=401)
+        else:
+            return Response({"NO_ACCESS": "Access Denied"}, status=401)
+
+    def retrieve(self, request, *args, **kwargs):
+        if self.request.user.is_superuser or self.request.user.is_admin:
+            try:
+                instance = ZomatoRestaurant.objects.get(id=self.kwargs["id"])
+                serializer = self.get_serializer(instance)
+                return Response(serializer.data, status=status.HTTP_200_OK)
+            except ObjectDoesNotExist:
+                return Response({"DOES_NOT_EXIST": "Does not exist"}, status=400)
+        else:
+            return Response({"NO_ACCESS": "Access Denied"}, status=401)
 
 
 class ZomatoRestaurantSignupViewsets(generics.CreateAPIView):
