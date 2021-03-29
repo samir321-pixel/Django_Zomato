@@ -16,6 +16,8 @@ from django.db import IntegrityError
 
 from Django_Zomato.settings import EMAIL_HOST_USER
 
+from .utils import Unique_Name
+
 
 class ManageRestaurantViewSets(generics.ListAPIView):
     queryset = ZomatoRestaurant.objects.all().order_by('-created_at')
@@ -65,8 +67,9 @@ class ZomatoRestaurantSignupViewsets(generics.CreateAPIView):
     serializer_class = ZomatoRestaurantSignInSerializers
 
     def create(self, request, *args, **kwargs):
+        username = Unique_Name(self=self)
         try:
-            user = User.objects.create_user(username=self.request.data['restaurant_name'],
+            user = User.objects.create_user(username=username,
                                             first_name=self.request.data['restaurant_name'],
                                             password=self.request.data['password'],
                                             email=self.request.data['email'],
