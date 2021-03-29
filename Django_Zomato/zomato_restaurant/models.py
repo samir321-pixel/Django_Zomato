@@ -9,7 +9,7 @@ import uuid
 class ZomatoRestaurant(models.Model):
     user = models.ForeignKey("users.User", on_delete=models.CASCADE, null=True, blank=True)
     restaurant_name = models.CharField(max_length=200, unique=True)
-    restaurant_id = models.UUIDField(unique=True, editable=False, blank=True, null=True)
+    restaurant_id = models.CharField(unique=True, editable=False, blank=True, null=True, max_length=20)
     phone = PhoneField(blank=False, unique=True)
     email = models.EmailField(unique=True)
     image = models.ImageField(upload_to="media/Zomato_Restaurant/image")

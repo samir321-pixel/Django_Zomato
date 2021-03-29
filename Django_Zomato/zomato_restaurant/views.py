@@ -87,7 +87,7 @@ class ZomatoRestaurantSignupViewsets(generics.CreateAPIView):
                             status=status.HTTP_406_NOT_ACCEPTABLE)
         serializer = self.get_serializer(data=self.request.data)
         if serializer.is_valid(raise_exception=True):
-            data = serializer.save(user=user, active=False)
+            data = serializer.save(user=user, active=False, restaurant_id=user)
             try:
                 query = ZomatoRestaurant.objects.get(user=user)
                 qrcode_img = qrcode.make(self.request.data['restaurant_name'] + "zomato_restaurant")
