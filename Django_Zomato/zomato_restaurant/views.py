@@ -33,7 +33,7 @@ class ManageRestaurantViewSets(generics.ListAPIView):
 
 class ManageRestaurantUpdateViewSets(generics.RetrieveUpdateAPIView):
     queryset = ZomatoRestaurant.objects.all().order_by('-created_at')
-    serializer_class = ZomatoRestaurantSerializers
+    serializer_class = ZomatoRestaurantUpdatedProfileSerializers
 
     def update(self, request, *args, **kwargs):
         if self.request.user.is_superuser or self.request.user.is_admin:
@@ -41,9 +41,14 @@ class ManageRestaurantUpdateViewSets(generics.RetrieveUpdateAPIView):
                 instance = ZomatoRestaurant.objects.get(id=self.kwargs["id"])
             except ObjectDoesNotExist:
                 return Response({"DOES_NOT_EXIST": "Does not exist"}, status=400)
-            serializer = ZomatoRestaurantSerializers(instance, data=self.request.data, partial=True)
+            serializer = ZomatoRestaurantUpdatedProfileSerializers(instance, data=self.request.data, partial=True)
             if serializer.is_valid(raise_exception=True):
-                serializer.save(updated_at=datetime.now())
+                if serializer.validated_data.get('active') == True:
+                    ZomatoRestaurantNotification.restaurant_activated(self=self,restaurant_id=instance.restaurant_id,
+                                                                      zomato_restaurant=instance,
+                                                                      zomato_restaurant_name=instance.restaurant_name,
+                                                                      email=instance.email, from_email=EMAIL_HOST_USER)
+                    serializer.save(updated_at=datetime.now())
                 return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
             else:
                 return Response(serializer.errors, status=status.HTTP_406_NOT_ACCEPTABLE)
