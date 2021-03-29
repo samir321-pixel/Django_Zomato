@@ -44,9 +44,9 @@ class ManageRestaurantUpdateViewSets(generics.RetrieveUpdateAPIView):
                 serializer.save(updated_at=datetime.now())
                 return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
             else:
-                return Response(serializer.errors, status=401)
+                return Response(serializer.errors, status=status.HTTP_406_NOT_ACCEPTABLE)
         else:
-            return Response({"NO_ACCESS": "Access Denied"}, status=401)
+            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
 
     def retrieve(self, request, *args, **kwargs):
         if self.request.user.is_superuser or self.request.user.is_admin:
@@ -55,9 +55,9 @@ class ManageRestaurantUpdateViewSets(generics.RetrieveUpdateAPIView):
                 serializer = self.get_serializer(instance)
                 return Response(serializer.data, status=status.HTTP_200_OK)
             except ObjectDoesNotExist:
-                return Response({"DOES_NOT_EXIST": "Does not exist"}, status=400)
+                return Response({"DOES_NOT_EXIST": "Does not exist"}, status=status.HTTP_404_NOT_FOUND)
         else:
-            return Response({"NO_ACCESS": "Access Denied"}, status=401)
+            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
 
 
 class ZomatoRestaurantSignupViewsets(generics.CreateAPIView):
@@ -76,7 +76,7 @@ class ZomatoRestaurantSignupViewsets(generics.CreateAPIView):
                             status=status.HTTP_406_NOT_ACCEPTABLE)
         serializer = self.get_serializer(data=self.request.data)
         if serializer.is_valid(raise_exception=True):
-            data = serializer.save(user=user, active=True)
+            data = serializer.save(user=user, active=False)
             try:
                 query = ZomatoRestaurant.objects.get(user=user)
                 qrcode_img = qrcode.make(self.request.data['restaurant_name'] + "zomato_restaurant")
