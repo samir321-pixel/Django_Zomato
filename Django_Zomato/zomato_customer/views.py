@@ -112,8 +112,8 @@ class ZomatoCustomerNotificationViewsets(generics.ListAPIView):
 
     def list(self, request, *args, **kwargs):
         if self.request.user.is_customer:
-            admin_query = ZomatoCustomer.objects.get(user=self.request.user)
-            query = ZomatoCustomerNotification.objects.get(zomato_admin=admin_query)
+            customer_query = ZomatoCustomer.objects.get(user=self.request.user)
+            query = ZomatoCustomerNotification.objects.get(zomato_customer=customer_query)
             query.seen = True
             query.save()
             serializer = self.get_serializer(query)

@@ -139,3 +139,19 @@ class ZomatoEmployeeProfile(generics.ListAPIView, generics.UpdateAPIView):
                 return Response(serializer.errors, status=status.HTTP_304_NOT_MODIFIED)
         else:
             return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
+
+
+class ZomatoEmployeeNotificationViewsets(generics.ListAPIView):
+    queryset = ZomatoEmployeeNotification.objects.all()
+    serializer_class = Zomato_Employee_Notification_Serializers
+
+    def list(self, request, *args, **kwargs):
+        if self.request.user.is_customer:
+            employee_query = ZomatoEmployee.objects.get(user=self.request.user)
+            query = ZomatoEmployeeNotification.objects.get(zomato_employee=employee_query)
+            query.seen = True
+            query.save()
+            serializer = self.get_serializer(query)
+            return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+        else:
+            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
