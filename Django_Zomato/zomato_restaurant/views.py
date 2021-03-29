@@ -85,7 +85,7 @@ class ZomatoRestaurantSignupViewsets(generics.CreateAPIView):
                                             first_name=self.request.data['restaurant_name'],
                                             password=self.request.data['password'],
                                             email=self.request.data['email'],
-                                            is_zomato_restaurant=False)
+                                            is_zomato_restaurant=True)
         except IntegrityError:
             return Response({"USER_EXISTS": "User already exists with this phone number"},
                             status=status.HTTP_406_NOT_ACCEPTABLE)
@@ -124,10 +124,15 @@ class ZomatoRestaurantProfileViewsets(generics.ListAPIView, generics.UpdateAPIVi
     serializer_class = ZomatoRestaurantProfileSerializers
 
     def list(self, request, *args, **kwargs):
-        if self.request.user.is_customer:
+        print("Working")
+        if self.request.user.is_zomato_restaurant:
             query = ZomatoRestaurant.objects.get(user=self.request.user)
-            serializer = self.get_serializer(query)
-            return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+            print(query)
+            if query.active:
+                serializer = self.get_serializer(query)
+                return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+            elif not query.active:
+                return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
         else:
             return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
 
