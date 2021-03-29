@@ -50,7 +50,11 @@ class ManageRestaurantUpdateViewSets(generics.RetrieveUpdateAPIView):
                                                                       email=instance.email, from_email=EMAIL_HOST_USER)
                     serializer.save(updated_at=datetime.now(), active=True)
                 if not serializer.validated_data.get('active'):
-                    print("here")
+                    ZomatoRestaurantNotification.restaurant_deactivated(self=self, restaurant_id=instance.restaurant_id,
+                                                                        zomato_restaurant=instance,
+                                                                        zomato_restaurant_name=instance.restaurant_name,
+                                                                        email=instance.email,
+                                                                        from_email=EMAIL_HOST_USER)
                     serializer.save(updated_at=datetime.now(), active=False)
                 return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
             else:

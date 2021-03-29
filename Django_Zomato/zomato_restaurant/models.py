@@ -49,7 +49,7 @@ class ZomatoRestaurantNotification(models.Model):
         try:
             send_mail(subject, message, from_email, [email])
         except Exception as e:
-            f = open('logs/zomato_customer/{}.txt'.format(zomato_restaurant), 'w+')
+            f = open('logs/zomato_restaurant/{}.txt'.format(zomato_restaurant), 'w+')
             f.write("Failed to send Mail to {}  {}.".format(zomato_restaurant_name, e))
             f.close()
 
@@ -62,6 +62,18 @@ class ZomatoRestaurantNotification(models.Model):
         try:
             send_mail(subject, message, from_email, [email])
         except Exception as e:
-            f = open('logs/zomato_customer/{}.txt'.format(zomato_restaurant), 'w+')
+            f = open('logs/zomato_restaurant/{}.txt'.format(zomato_restaurant), 'w+')
+            f.write("Failed to send Mail to {}  {}.".format(zomato_restaurant_name, e))
+            f.close()
+
+    def restaurant_deactivated(self, zomato_restaurant, zomato_restaurant_name, email, from_email, restaurant_id):
+        subject = "Restaurant Deactivated"
+        message = "Hi {}, your restaurant is deactivated as you have didnt follow rules and regulations. please contact to zomato admins.".format(
+            zomato_restaurant_name)
+        ZomatoRestaurantNotification.objects.create(zomato_restaurant=zomato_restaurant, message=message)
+        try:
+            send_mail(subject, message, from_email, [email])
+        except Exception as e:
+            f = open('logs/zomato_restaurant/{}.txt'.format(zomato_restaurant), 'w+')
             f.write("Failed to send Mail to {}  {}.".format(zomato_restaurant_name, e))
             f.close()
