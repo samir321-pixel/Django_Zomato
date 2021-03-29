@@ -6,6 +6,7 @@ router = routers.DefaultRouter()
 
 
 urlpatterns = [
-    path('admin_list', ManageAdminViewSets.as_view()),
-    path('create_admin', CreateAdminViewSets.as_view()),
+    path('admin_list/', ManageAdminViewSets.as_view()),
+    path('create_admin/', CreateAdminViewSets.as_view()),
+    path('admin_profile/', ZomatoAdminProfile.as_view()),
 ]

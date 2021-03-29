@@ -81,33 +81,30 @@ class CreateAdminViewSets(generics.CreateAPIView):
                 return Response(serializer.errors, status=status.HTTP_406_NOT_ACCEPTABLE)
         return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
 
-# class ZomatoCustomerProfile(generics.ListAPIView, generics.UpdateAPIView):
-#     queryset = ZomatoCustomer.objects.all()
-#     serializer_class = ZomatoCustomerProfileSerializers
-#
-#     def list(self, request, *args, **kwargs):
-#         if self.request.user.is_customer:
-#             query = ZomatoCustomer.objects.get(user=self.request.user)
-#             serializer = self.get_serializer(query)
-#             return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
-#         else:
-#             return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
-#
-#     def update(self, request, *args, **kwargs):
-#         if self.request.user.is_customer:
-#             try:
-#                 instance = ZomatoCustomer.objects.get(user=self.request.user)
-#             except ObjectDoesNotExist:
-#                 return Response({"DOES_NOT_EXIST": "Does not exist"}, status=status.HTTP_404_NOT_FOUND)
-#             serializer = self.get_serializer(instance, data=self.request.data, partial=True)
-#             if serializer.is_valid(raise_exception=True):
-#                 if serializer.validated_data.get('first_name'):
-#                     user_query = User.objects.get(id=self.request.user.id)
-#                     user_query.username = serializer.validated_data.get('first_name')
-#                     user_query.save()
-#                 serializer.save(updated_at=datetime.now())
-#                 return Response(serializer.data, status=status.HTTP_200_OK)
-#             else:
-#                 return Response(serializer.errors, status=status.HTTP_406_NOT_ACCEPTABLE)
-#         else:
-#             return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
+
+class ZomatoAdminProfile(generics.ListAPIView, generics.UpdateAPIView):
+    queryset = ZomatoAdmin.objects.all()
+    serializer_class = ZomatoAdminSerializers
+
+    def list(self, request, *args, **kwargs):
+        if self.request.user.is_admin:
+            query = ZomatoAdmin.objects.get(user=self.request.user)
+            serializer = self.get_serializer(query)
+            return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+        else:
+            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
+
+    def update(self, request, *args, **kwargs):
+        if self.request.user.is_admin:
+            try:
+                instance = ZomatoAdmin.objects.get(user=self.request.user)
+            except ObjectDoesNotExist:
+                return Response({"DOES_NOT_EXIST": "Does not exist"}, status=status.HTTP_404_NOT_FOUND)
+            serializer = self.get_serializer(instance, data=self.request.data, partial=True)
+            if serializer.is_valid(raise_exception=True):
+                serializer.save(updated_at=datetime.now())
+                return Response(serializer.data, status=status.HTTP_200_OK)
+            else:
+                return Response(serializer.errors, status=status.HTTP_406_NOT_ACCEPTABLE)
+        else:
+            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
