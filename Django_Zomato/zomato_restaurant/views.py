@@ -63,8 +63,8 @@ class ZomatoRestaurantSignupViewsets(generics.CreateAPIView):
                 f.write("Failed to create QR code for  {}.".format(e))
                 f.close()
             ZomatoRestaurantNotification.restaurant_register(self=self, zomato_restaurant=data,
-                                                         zomato_restaurant_name=data.restaurant_name,
-                                                         email=data.email, from_email=EMAIL_HOST_USER)
+                                                             zomato_restaurant_name=data.restaurant_name,
+                                                             email=data.email, from_email=EMAIL_HOST_USER)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         else:
             f = open('logs/zomato_restaurant/{}.txt'.format(self.request.data['restaurant_name']), 'w+')
@@ -101,5 +101,21 @@ class ZomatoRestaurantProfileViewsets(generics.ListAPIView, generics.UpdateAPIVi
                 return Response(serializer.data, status=status.HTTP_200_OK)
             else:
                 return Response(serializer.errors, status=status.HTTP_406_NOT_ACCEPTABLE)
+        else:
+            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
+
+
+class ZomatoRestaurantNotificationViewsets(generics.ListAPIView):
+    queryset = ZomatoRestaurantNotification.objects.all()
+    serializer_class = Zomato_Restaurant_Notification_Serializers
+
+    def list(self, request, *args, **kwargs):
+        if self.request.user.is_zomato_restaurant:
+            restaurant_query = ZomatoRestaurant.objects.get(user=self.request.user)
+            query = ZomatoRestaurantNotification.objects.get(zomato_restaurant=restaurant_query)
+            query.seen = True
+            query.save()
+            serializer = self.get_serializer(query)
+            return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
         else:
             return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)

@@ -146,7 +146,7 @@ class ZomatoEmployeeNotificationViewsets(generics.ListAPIView):
     serializer_class = Zomato_Employee_Notification_Serializers
 
     def list(self, request, *args, **kwargs):
-        if self.request.user.is_customer:
+        if self.request.user.is_zomato_employee:
             employee_query = ZomatoEmployee.objects.get(user=self.request.user)
             query = ZomatoEmployeeNotification.objects.get(zomato_employee=employee_query)
             query.seen = True

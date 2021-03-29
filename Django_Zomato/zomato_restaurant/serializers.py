@@ -22,8 +22,7 @@ class ZomatoRestaurantProfileSerializers(serializers.ModelSerializer):
                   "state", "pincode", "password", "updated_at", "created_at", "get_notified", "joining_date"]
 
 
-class Zomato_Restaurant_Notification(serializers.ModelSerializer):
+class Zomato_Restaurant_Notification_Serializers(serializers.ModelSerializer):
     class Meta:
         model = ZomatoRestaurantNotification
         fields = "__all__"
-
