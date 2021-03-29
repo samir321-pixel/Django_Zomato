@@ -43,12 +43,15 @@ class ManageRestaurantUpdateViewSets(generics.RetrieveUpdateAPIView):
                 return Response({"DOES_NOT_EXIST": "Does not exist"}, status=400)
             serializer = ZomatoRestaurantUpdatedProfileSerializers(instance, data=self.request.data, partial=True)
             if serializer.is_valid(raise_exception=True):
-                if serializer.validated_data.get('active') == True:
-                    ZomatoRestaurantNotification.restaurant_activated(self=self,restaurant_id=instance.restaurant_id,
+                if serializer.validated_data.get('active'):
+                    ZomatoRestaurantNotification.restaurant_activated(self=self, restaurant_id=instance.restaurant_id,
                                                                       zomato_restaurant=instance,
                                                                       zomato_restaurant_name=instance.restaurant_name,
                                                                       email=instance.email, from_email=EMAIL_HOST_USER)
-                    serializer.save(updated_at=datetime.now())
+                    serializer.save(updated_at=datetime.now(), active=True)
+                if not serializer.validated_data.get('active'):
+                    print("here")
+                    serializer.save(updated_at=datetime.now(), active=False)
                 return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
             else:
                 return Response(serializer.errors, status=status.HTTP_406_NOT_ACCEPTABLE)

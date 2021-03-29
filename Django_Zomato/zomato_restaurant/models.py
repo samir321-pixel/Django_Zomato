@@ -38,10 +38,13 @@ class ZomatoRestaurantNotification(models.Model):
     updated_at = models.DateTimeField(auto_now_add=True)
     seen = models.BooleanField(default=False)
 
+    def __str__(self):
+        return str(self.zomato_restaurant)
+
     def restaurant_register(self, zomato_restaurant, zomato_restaurant_name, email, from_email):
         subject = "Registration Successful"
         message = "Hi {}, your registration is successful we will review your restaurant soon and get back to you.".format(
-            zomato_restaurant)
+            zomato_restaurant_name)
         ZomatoRestaurantNotification.objects.create(zomato_restaurant=zomato_restaurant, message=message)
         try:
             send_mail(subject, message, from_email, [email])
@@ -53,7 +56,7 @@ class ZomatoRestaurantNotification(models.Model):
     def restaurant_activated(self, zomato_restaurant, zomato_restaurant_name, email, from_email, restaurant_id):
         subject = "Activated Successfully"
         message = "Hi {}, your restaurant is successfully activated. You can log in Now for Further Process. Here is your id {}.".format(
-            zomato_restaurant,
+            zomato_restaurant_name,
             restaurant_id)
         ZomatoRestaurantNotification.objects.create(zomato_restaurant=zomato_restaurant, message=message)
         try:
