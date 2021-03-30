@@ -4,3 +4,11 @@
 
 ## 	✈️ Introduction
 * In this repo, I am creating complete Zomato APP backend API's with Django Rest Framework.
+
+## 🚀 Technology Stack
+* Backend
+  * Python
+  * Django 
+  * Django Rest Framework
+* Database
+  * SQLite3
