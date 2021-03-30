@@ -26,3 +26,10 @@ git clone  git@github.com:samir321-pixel/Django_Zomato.git
 ```bash
 python manage.py migrate
 ```
+
+
+# create superuser
+
+```bash
+python manage.py createsuperuser
+```
