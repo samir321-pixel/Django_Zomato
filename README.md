@@ -33,3 +33,11 @@ python manage.py migrate
 ```bash
 python manage.py createsuperuser
 ```
+
+# Done!
+
+Finally, run the development server:
+
+```bash
+python manage.py runserver
+```
