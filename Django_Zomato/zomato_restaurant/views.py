@@ -21,14 +21,16 @@ from .utils import Unique_Name
 
 class ManageRestaurantViewSets(generics.ListAPIView):
     queryset = ZomatoRestaurant.objects.all().order_by('-created_at')
+    filter_backends = [SearchFilter, ]
+    search_fields = ['restaurant_name']
     serializer_class = ZomatoRestaurantSerializers
 
     def list(self, request, *args, **kwargs):
-        if self.request.user.is_superuser or self.request.user.is_admin:
-            serializer = self.get_serializer(self.get_queryset(), many=True)
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        else:
-            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
+        print("This is working")
+        queryset = self.get_queryset()
+        queryset = self.filter_queryset(queryset)
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class ManageRestaurantUpdateViewSets(generics.RetrieveUpdateAPIView):
