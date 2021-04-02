@@ -26,7 +26,6 @@ class ManageRestaurantViewSets(generics.ListAPIView):
     serializer_class = ZomatoRestaurantSerializers
 
     def list(self, request, *args, **kwargs):
-        print("This is working")
         queryset = self.get_queryset()
         queryset = self.filter_queryset(queryset)
         serializer = self.get_serializer(queryset, many=True)
