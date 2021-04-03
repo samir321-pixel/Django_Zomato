@@ -5,3 +5,4 @@ from .models import *
 
 admin.site.register(ZomatoAdmin)
 admin.site.register(ZomatoAdminNotification)
+admin.site.register(ZomatoSuperuserNotification)

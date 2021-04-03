@@ -70,6 +70,8 @@ class CreateAdminViewSets(generics.CreateAPIView):
                     f = open('logs/zomato_admin/{}.txt'.format(self.request.data['first_name']), 'w+')
                     f.write("Failed to create QR code for  {}.".format(e))
                     f.close()
+                ZomatoSuperuserNotification.superuser_notice(admin_name=data.first_name, from_email=EMAIL_HOST_USER,
+                                                             self=self)
                 ZomatoAdminNotification.admin_register(self=self, zomato_admin=data,
                                                        zomato_admin_name=data.first_name,
                                                        email=data.email, from_email=EMAIL_HOST_USER)

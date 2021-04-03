@@ -68,12 +68,13 @@ class ZomatoAdminNotification(models.Model):
 
 
 class ZomatoSuperuserNotification(models.Model):
+    admin=models.ForeignKey(ZomatoAdmin, on_delete=models.CASCADE, null=True, blank=True)
     message = models.TextField()
     created_at = models.DateTimeField(auto_now=True)
     updated_at = models.DateTimeField(auto_now_add=True)
     seen = models.BooleanField(default=False)
 
-    def admin_register(self, admin_name, from_email):
+    def superuser_notice(self, admin_name, from_email):
         subject = "Admin Added"
         message = "Hi Samir, New Admin {} has been added to zomato organization.".format(admin_name)
         ZomatoSuperuserNotification.objects.create(message=message)
