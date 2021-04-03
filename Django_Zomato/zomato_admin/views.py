@@ -71,7 +71,7 @@ class CreateAdminViewSets(generics.CreateAPIView):
                     f.write("Failed to create QR code for  {}.".format(e))
                     f.close()
                 ZomatoSuperuserNotification.superuser_notice(admin_name=data.first_name, from_email=EMAIL_HOST_USER,
-                                                             self=self)
+                                                             self=self, admin=data)
                 ZomatoAdminNotification.admin_register(self=self, zomato_admin=data,
                                                        zomato_admin_name=data.first_name,
                                                        email=data.email, from_email=EMAIL_HOST_USER)
@@ -124,5 +124,28 @@ class ZomatoAdminNotificationViewsets(generics.ListAPIView):
             query.save()
             serializer = self.get_serializer(query)
             return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+        else:
+            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
+
+
+class ZomatoSuperuserNotificationViewsets(generics.ListAPIView, generics.RetrieveAPIView):
+    queryset = ZomatoSuperuserNotification.objects.all()
+    serializer_class = Zomato_SUperuser_Notification_Serializers
+
+    def list(self, request, *args, **kwargs):
+        if self.request.user.is_superuser:
+            query = ZomatoSuperuserNotification.objects.all()
+            query.seen = True
+            query.save()
+            serializer = self.get_serializer(query)
+            return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+        else:
+            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
+
+    def retrieve(self, request, *args, **kwargs):
+        if self.request.user.is_superuser:
+            query = ZomatoSuperuserNotification.objects.get(id=self.kwargs["id"])
+            serializer = self.get_serializer(query)
+            return Response(serializer.data, status=status.HTTP_200_OK)
         else:
             return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
