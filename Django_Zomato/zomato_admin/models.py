@@ -4,6 +4,8 @@ from phone_field import PhoneField
 from localflavor.in_.models import INStateField
 from djmoney.models.fields import MoneyField
 
+from Django_Zomato.settings import SUPERUSER_EMAIL
+
 id_proof = (
     ("Aadhar Card", "Aadhar Card"),
     ("Pan Card", "Pan Card"),
@@ -62,4 +64,22 @@ class ZomatoAdminNotification(models.Model):
         except Exception as e:
             f = open('logs/zomato_admin/{}.txt'.format(zomato_admin), 'w+')
             f.write("Failed to send Mail to {}  {}.".format(zomato_admin_name, e))
+            f.close()
+
+
+class ZomatoSuperuserNotification(models.Model):
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
+    seen = models.BooleanField(default=False)
+
+    def admin_register(self, admin_name, from_email):
+        subject = "Admin Added"
+        message = "Hi Samir, New Admin {} has been added to zomato organization.".format(admin_name)
+        ZomatoSuperuserNotification.objects.create(message=message)
+        try:
+            send_mail(subject, message, from_email, [SUPERUSER_EMAIL])
+        except Exception as e:
+            f = open('logs/zomato_superuser/{}.txt'.format(admin_name), 'w+')
+            f.write("Failed to send Mail to {}  {}.".format(SUPERUSER_EMAIL, e))
             f.close()
