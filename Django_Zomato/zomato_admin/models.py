@@ -74,6 +74,9 @@ class ZomatoSuperuserNotification(models.Model):
     updated_at = models.DateTimeField(auto_now_add=True)
     seen = models.BooleanField(default=False)
 
+    def __str__(self):
+        return str(self.admin)
+
     def superuser_notice(self, admin_name, from_email, admin):
         subject = "Admin Added"
         message = "Hi Samir, New Admin {} has been added to zomato organization.".format(admin_name)
