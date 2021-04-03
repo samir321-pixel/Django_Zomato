@@ -128,17 +128,17 @@ class ZomatoAdminNotificationViewsets(generics.ListAPIView):
             return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
 
 
-class ZomatoSuperuserNotificationViewsets(generics.ListAPIView, generics.RetrieveAPIView):
+class ZomatoSuperuserNotificationViewsets(generics.ListAPIView):
     queryset = ZomatoSuperuserNotification.objects.all()
-    serializer_class = Zomato_SUperuser_Notification_Serializers
+    serializer_class = Zomato_Superuser_Notification_Serializers
 
     def list(self, request, *args, **kwargs):
         if self.request.user.is_superuser:
-            query = ZomatoSuperuserNotification.objects.all()
-            query.seen = True
-            query.save()
-            serializer = self.get_serializer(query)
-            return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+            try:
+                serializer = self.get_queryset()
+                return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+            except:
+                return Response({"NO DATA": "No Data Found"}, status=status.HTTP_404_NOT_FOUND)
         else:
             return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
 

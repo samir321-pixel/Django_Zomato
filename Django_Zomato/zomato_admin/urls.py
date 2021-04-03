@@ -10,4 +10,6 @@ urlpatterns = [
     path('create_admin/', CreateAdminViewSets.as_view()),
     path('admin_profile/', ZomatoAdminProfile.as_view()),
     path('admin_notification/', ZomatoAdminNotificationViewsets.as_view()),
+    path('superuser_notification/', ZomatoSuperuserNotificationViewsets.as_view()),
+    path('superuser_notification/<int:id>/', ZomatoSuperuserNotificationViewsets.as_view()),
 ]

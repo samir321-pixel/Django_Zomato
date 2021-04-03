@@ -28,7 +28,7 @@ class Zomato_Admin_Notification_Serializers(serializers.ModelSerializer):
         fields = "__all__"
 
 
-class Zomato_SUperuser_Notification_Serializers(serializers.ModelSerializer):
+class Zomato_Superuser_Notification_Serializers(serializers.ModelSerializer):
     class Meta:
         model = ZomatoSuperuserNotification
         fields = "__all__"
