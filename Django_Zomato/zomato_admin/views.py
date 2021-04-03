@@ -135,10 +135,7 @@ class ZomatoSuperuserNotificationViewsets(generics.ListAPIView):
     def list(self, request, *args, **kwargs):
         if self.request.user.is_superuser:
             try:
-                query = ZomatoSuperuserNotification.objects.all()
-                query.seen=True
-                query.save()
-                print(query)
+                query = ZomatoSuperuserNotification.objects.filter(seen=False).update(seen=True)
                 serializer = self.serializer_class(self.get_queryset(), many=True)
                 return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
             except:
