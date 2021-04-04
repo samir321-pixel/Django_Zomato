@@ -101,3 +101,15 @@ class ZomatoSuperuserNotification(models.Model):
             f = open('logs/zomato_superuser/{}.txt'.format(admin_name), 'w+')
             f.write("Failed to send Mail to {}  {}.".format(SUPERUSER_EMAIL, e))
             f.close()
+
+    def restaurant_deactivated(self, restaurant, from_email, resturant_name, admin, admin_name):
+        subject = "Resturant Activated"
+        message = "Hi Samir, Resturant {} has been deactivated to zomato organization by {}.".format(resturant_name,
+                                                                                                     admin_name)
+        ZomatoSuperuserNotification.objects.create(admin=admin, restaurant=restaurant, message=message)
+        try:
+            send_mail(subject, message, from_email, [SUPERUSER_EMAIL])
+        except Exception as e:
+            f = open('logs/zomato_superuser/{}.txt'.format(admin_name), 'w+')
+            f.write("Failed to send Mail to {}  {}.".format(SUPERUSER_EMAIL, e))
+            f.close()
