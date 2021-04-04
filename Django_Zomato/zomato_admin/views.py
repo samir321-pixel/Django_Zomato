@@ -32,6 +32,18 @@ class ManageAdminViewSets(generics.ListAPIView):
             return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
 
 
+class ManageAdminUpdateViewSets(generics.RetrieveUpdateAPIView):
+    queryset = ZomatoAdmin.objects.all().order_by('-created_at')
+    serializer_class = ZomatoAdminSerializers
+    permission_classes = (IsAuthenticated,)
+
+    def retrieve(self, request, *args, **kwargs):
+        if self.request.user.is_superuser:
+            query = ZomatoAdmin.objects.get(id=self.kwargs["id"])
+            serializer = self.get_serializer(query)
+            return Response(serializer.data, status=status.HTTP_202_ACCEPTED)
+
+
 class CreateAdminViewSets(generics.CreateAPIView):
     queryset = ZomatoAdmin.objects.all().order_by('-created_at')
     serializer_class = ZomatoAdminSignInSerializers
@@ -86,7 +98,7 @@ class CreateAdminViewSets(generics.CreateAPIView):
 
 class ZomatoAdminProfile(generics.ListAPIView, generics.UpdateAPIView):
     queryset = ZomatoAdmin.objects.all()
-    serializer_class = ZomatoAdminSerializers
+    serializer_class = ZomatoAdminProfileSerializers
 
     def list(self, request, *args, **kwargs):
         if self.request.user.is_admin:
