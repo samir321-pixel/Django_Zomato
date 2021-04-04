@@ -1,0 +1,1 @@
+Failed to send Mail to saitwalsamir@gmail.com  (530, b'5.7.0 Authentication Required. Learn more at\n5.7.0  https://support.google.com/mail/?p=WantAuthError k64sm13352938pgk.23 - gsmtp', 'webmaster@localhost').

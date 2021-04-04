@@ -94,7 +94,7 @@ class ZomatoSuperuserNotification(models.Model):
         subject = "Resturant Activated"
         message = "Hi Samir, New Resturant {} has been activated to zomato organization by {}.".format(resturant_name,
                                                                                                        admin_name)
-        ZomatoSuperuserNotification.objects.create(admin=admin,restaurant=restaurant, message=message)
+        ZomatoSuperuserNotification.objects.create(admin=admin, restaurant=restaurant, message=message)
         try:
             send_mail(subject, message, from_email, [SUPERUSER_EMAIL])
         except Exception as e:

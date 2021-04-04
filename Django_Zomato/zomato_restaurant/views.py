@@ -17,6 +17,7 @@ from django.db import IntegrityError
 from Django_Zomato.settings import EMAIL_HOST_USER
 
 from .utils import Unique_Name
+from zomato_admin.models import ZomatoSuperuserNotification, ZomatoAdmin
 
 
 class ManageRestaurantViewSets(generics.ListAPIView):
@@ -49,6 +50,14 @@ class ManageRestaurantUpdateViewSets(generics.RetrieveUpdateAPIView):
                                                                       zomato_restaurant=instance,
                                                                       zomato_restaurant_name=instance.restaurant_name,
                                                                       email=instance.email, from_email=EMAIL_HOST_USER)
+                    try:
+                        admin_query = ZomatoAdmin.objects.get(user=self.request.user)
+                        ZomatoSuperuserNotification.restaurant_activated(self=self, admin=admin_query,
+                                                                         resturant_name=instance.restaurant_name,
+                                                                         admin_name=admin_query.first_name,
+                                                                         restaurant=instance, from_email=EMAIL_HOST_USER)
+                    except:
+                        pass
                     serializer.save(updated_at=datetime.now(), active=True)
                 if not serializer.validated_data.get('active'):
                     ZomatoRestaurantNotification.restaurant_deactivated(self=self, restaurant_id=instance.restaurant_id,
