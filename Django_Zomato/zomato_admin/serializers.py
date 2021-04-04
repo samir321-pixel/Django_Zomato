@@ -8,6 +8,12 @@ class ZomatoAdminSerializers(serializers.ModelSerializer):
         exclude = ('get_notified',)
 
 
+class ZomatoAdminUpdateSerializers(serializers.ModelSerializer):
+    class Meta:
+        model = ZomatoAdmin
+        exclude = ('get_notified', 'profile_photo', 'id_proof')
+
+
 class ZomatoAdminSignInSerializers(serializers.ModelSerializer):
     class Meta:
         model = ZomatoAdmin
