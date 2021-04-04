@@ -5,7 +5,7 @@ from .models import *
 class ZomatoAdminSerializers(serializers.ModelSerializer):
     class Meta:
         model = ZomatoAdmin
-        fields = "__all__"
+        exclude = ('get_notified',)
 
 
 class ZomatoAdminSignInSerializers(serializers.ModelSerializer):
