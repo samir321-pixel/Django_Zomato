@@ -12,7 +12,7 @@ class ZomatoRestaurantUpdatedProfileSerializers(serializers.ModelSerializer):
     class Meta:
         model = ZomatoRestaurant
         fields = ["restaurant_name", "establish_date", "phone", "email", "Address", "city", "active",
-                  "state", "pincode", "password", "updated_at", "created_at", "get_notified", "joining_date"]
+                  "state", "pincode", "updated_at", "created_at", "get_notified", "joining_date"]
 
 
 class ZomatoRestaurantSignInSerializers(serializers.ModelSerializer):

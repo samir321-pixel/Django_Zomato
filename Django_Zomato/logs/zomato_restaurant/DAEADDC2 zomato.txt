@@ -1,0 +1,1 @@
+Failed to send Mail to zomato  (530, b'5.7.0 Authentication Required. Learn more at\n5.7.0  https://support.google.com/mail/?p=WantAuthError i14sm13256329pjh.17 - gsmtp', 'webmaster@localhost').
