@@ -69,6 +69,8 @@ class ZomatoAdminNotification(models.Model):
 
 class ZomatoSuperuserNotification(models.Model):
     admin = models.ForeignKey(ZomatoAdmin, on_delete=models.CASCADE, null=True, blank=True)
+    restaurant = models.ForeignKey("zomato_restaurant.ZomatoRestaurant", on_delete=models.CASCADE, null=True,
+                                   blank=True)
     message = models.TextField()
     created_at = models.DateTimeField(auto_now=True)
     updated_at = models.DateTimeField(auto_now_add=True)
@@ -81,6 +83,18 @@ class ZomatoSuperuserNotification(models.Model):
         subject = "Admin Added"
         message = "Hi Samir, New Admin {} has been added to zomato organization.".format(admin_name)
         ZomatoSuperuserNotification.objects.create(admin=admin, message=message)
+        try:
+            send_mail(subject, message, from_email, [SUPERUSER_EMAIL])
+        except Exception as e:
+            f = open('logs/zomato_superuser/{}.txt'.format(admin_name), 'w+')
+            f.write("Failed to send Mail to {}  {}.".format(SUPERUSER_EMAIL, e))
+            f.close()
+
+    def restaurant_activated(self, restaurant, from_email, resturant_name, admin, admin_name):
+        subject = "Resturant Activated"
+        message = "Hi Samir, New Resturant {} has been activated to zomato organization by {}.".format(resturant_name,
+                                                                                                       admin_name)
+        ZomatoSuperuserNotification.objects.create(admin=admin,restaurant=restaurant, message=message)
         try:
             send_mail(subject, message, from_email, [SUPERUSER_EMAIL])
         except Exception as e:
