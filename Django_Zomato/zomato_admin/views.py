@@ -56,8 +56,15 @@ class ManageAdminUpdateViewSets(generics.RetrieveUpdateAPIView):
             if serializer.is_valid(raise_exception=True):
                 if serializer.validated_data.get('active'):
                     serializer.save(updated_at=datetime.now(), active=True)
+                    ZomatoAdminNotification.admin_activated(self=self, zomato_admin=instance,
+                                                            zomato_admin_name=instance.first_name, email=instance.email,
+                                                            from_email=EMAIL_HOST_USER)
                 elif not serializer.validated_data.get('active'):
                     serializer.save(updated_at=datetime.now(), active=False)
+                    ZomatoAdminNotification.admin_deactivated(self=self, zomato_admin=instance,
+                                                              zomato_admin_name=instance.first_name,
+                                                              email=instance.email,
+                                                              from_email=EMAIL_HOST_USER)
                 return Response(serializer.data, status=status.HTTP_200_OK)
             else:
                 return Response(serializer.errors, status=status.HTTP_406_NOT_ACCEPTABLE)

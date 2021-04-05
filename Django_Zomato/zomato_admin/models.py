@@ -66,6 +66,30 @@ class ZomatoAdminNotification(models.Model):
             f.write("Failed to send Mail to {}  {}.".format(zomato_admin_name, e))
             f.close()
 
+    def admin_activated(self, zomato_admin, zomato_admin_name, email, from_email):
+        subject = "Activated Successful"
+        message = "Hi {}, your account is successfully activated.".format(
+            zomato_admin)
+        ZomatoAdminNotification.objects.create(zomato_admin=zomato_admin, message=message)
+        try:
+            send_mail(subject, message, from_email, [email])
+        except Exception as e:
+            f = open('logs/zomato_admin/{}.txt'.format(zomato_admin), 'w+')
+            f.write("Failed to send Mail to {}  {}.".format(zomato_admin_name, e))
+            f.close()
+
+    def admin_deactivated(self, zomato_admin, zomato_admin_name, email, from_email):
+        subject = "Accound Deactivated"
+        message = "Hi {}, your account is deactivated. Thank you for your service".format(
+            zomato_admin)
+        ZomatoAdminNotification.objects.create(zomato_admin=zomato_admin, message=message)
+        try:
+            send_mail(subject, message, from_email, [email])
+        except Exception as e:
+            f = open('logs/zomato_admin/{}.txt'.format(zomato_admin), 'w+')
+            f.write("Failed to send Mail to {}  {}.".format(zomato_admin_name, e))
+            f.close()
+
 
 class ZomatoSuperuserNotification(models.Model):
     admin = models.ForeignKey(ZomatoAdmin, on_delete=models.CASCADE, null=True, blank=True)
