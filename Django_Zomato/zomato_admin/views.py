@@ -34,8 +34,9 @@ class ManageAdminViewSets(generics.ListAPIView):
 
 class ManageAdminUpdateViewSets(generics.RetrieveUpdateAPIView):
     queryset = ZomatoAdmin.objects.all().order_by('-created_at')
-    serializer_class = ZomatoAdminSerializers
+    serializer_class = ZomatoAdminUpdateSerializers
     permission_classes = (IsAuthenticated,)
+    lookup_field = "id"
 
     def retrieve(self, request, *args, **kwargs):
         if self.request.user.is_superuser:
@@ -53,7 +54,10 @@ class ManageAdminUpdateViewSets(generics.RetrieveUpdateAPIView):
                 return Response({"DOES_NOT_EXIST": "Does not exist"}, status=status.HTTP_404_NOT_FOUND)
             serializer = self.get_serializer(instance, data=self.request.data, partial=True)
             if serializer.is_valid(raise_exception=True):
-                serializer.save(updated_at=datetime.now())
+                if serializer.validated_data.get('active'):
+                    serializer.save(updated_at=datetime.now(), active=True)
+                elif not serializer.validated_data.get('active'):
+                    serializer.save(updated_at=datetime.now(), active=False)
                 return Response(serializer.data, status=status.HTTP_200_OK)
             else:
                 return Response(serializer.errors, status=status.HTTP_406_NOT_ACCEPTABLE)
