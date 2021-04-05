@@ -3,9 +3,19 @@ from .models import *
 
 
 class ZomatoEmployeeSerializers(serializers.ModelSerializer):
+    salary = serializers.CharField(max_length=200)
+
     class Meta:
         model = ZomatoEmployee
-        fields = "__all__"
+        exclude = ('get_notified', 'password')
+
+
+class ZomatoEmployeeUpdateSerializers(serializers.ModelSerializer):
+    salary = serializers.CharField(max_length=200)
+
+    class Meta:
+        model = ZomatoEmployee
+        exclude = ('get_notified', 'password')
 
 
 class ZomatoEmployeeSignInSerializers(serializers.ModelSerializer):

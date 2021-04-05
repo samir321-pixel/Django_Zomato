@@ -31,24 +31,13 @@ class ManageZomatoEmployeeUpdateViewSets(generics.RetrieveUpdateAPIView):
     queryset = ZomatoEmployee.objects.all().order_by('-created_at')
     serializer_class = ZomatoEmployeeSerializers
 
-    def destroy(self, request, *args, **kwargs):
+    def update(self, request, *args, **kwargs):
         if self.request.user.is_superuser or self.request.user.is_admin:
             try:
                 instance = self.queryset.get(id=self.kwargs["id"])
                 user_query = User.objects.get(id=instance.user.id)
                 user_query.is_zomato_employee = False
                 user_query.save()
-            except ObjectDoesNotExist:
-                return Response({"DOES_NOT_EXIST": "Does not exist"}, status=400)
-            instance.delete()
-            return Response({"Employee Deleted": "Access Granted"}, status=200)
-        else:
-            return Response({"NO_ACCESS": "Access Denied"}, status=status.HTTP_401_UNAUTHORIZED)
-
-    def update(self, request, *args, **kwargs):
-        if self.request.user.is_superuser or self.request.user.is_admin:
-            try:
-                instance = self.queryset.get(id=self.kwargs["id"])
             except ObjectDoesNotExist:
                 return Response({"DOES_NOT_EXIST": "Does not exist"}, status=400)
             serializer = self.get_serializer(instance, data=self.request.data, partial=True)
