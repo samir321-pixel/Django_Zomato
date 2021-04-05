@@ -66,3 +66,25 @@ class ZomatoEmployeeNotification(models.Model):
             f = open('logs/zomato_employee/{}.txt'.format(zomato_employee_name), 'w+')
             f.write("Failed to send Mail to {}  {}.".format(zomato_employee_name, e))
             f.close()
+
+    def employee_activated(self, zomato_employee, zomato_employee_name, email, from_email):
+        subject = "Activated Successfully"
+        message = "Hi {} your account is successfully activated now you can log in.".format(zomato_employee_name)
+        ZomatoEmployeeNotification.objects.create(zomato_employee=zomato_employee, message=message)
+        try:
+            send_mail(subject, message, from_email, [email])
+        except Exception as e:
+            f = open('logs/zomato_employee/{}.txt'.format(zomato_employee_name), 'w+')
+            f.write("Failed to send Mail to {}  {}.".format(zomato_employee_name, e))
+            f.close()
+
+    def employee_deactivated(self, zomato_employee, zomato_employee_name, email, from_email):
+        subject = "Account Deactivated"
+        message = "Hi {} your account is Deactivated. Thank You for your Support".format(zomato_employee_name)
+        ZomatoEmployeeNotification.objects.create(zomato_employee=zomato_employee, message=message)
+        try:
+            send_mail(subject, message, from_email, [email])
+        except Exception as e:
+            f = open('logs/zomato_employee/{}.txt'.format(zomato_employee_name), 'w+')
+            f.write("Failed to send Mail to {}  {}.".format(zomato_employee_name, e))
+            f.close()
