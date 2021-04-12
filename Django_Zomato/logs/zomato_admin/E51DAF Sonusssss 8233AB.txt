@@ -1,0 +1,1 @@
+Failed to send Mail to Sonusssss  (530, b'5.7.0 Authentication Required. Learn more at\n5.7.0  https://support.google.com/mail/?p=WantAuthError x2sm19194668pgb.89 - gsmtp', 'webmaster@localhost').
