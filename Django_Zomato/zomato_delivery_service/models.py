@@ -22,7 +22,7 @@ gender_choices = (
 
 # Create your models here.
 class Zomato_Delivery_Service(models.Model):
-    user = models.ForeignKey("users.User", on_delete=models.CASCADE, null=True, blank=True)
+    user = models.OneToOneField("users.User", on_delete=models.CASCADE, null=True, blank=True)
     unique_id = models.CharField(max_length=200, unique=True, editable=False, null=True, blank=True)
     service_name = models.CharField(max_length=200, unique=True)
     establish_date = models.DateField()
@@ -53,3 +53,30 @@ class Zomato_Delivery_Service_Notification(models.Model):
     created_at = models.DateTimeField(auto_now=True)
     updated_at = models.DateTimeField(auto_now_add=True)
     seen = models.BooleanField(default=False)
+
+
+class Zomato_Delivery_Service_Boy(models.Model):
+    user = models.OneToOneField("users.User", on_delete=models.CASCADE, null=True, blank=True)
+    unique_id = models.CharField(max_length=200, unique=True, editable=False, null=True, blank=True)
+    delivery_service = models.ForeignKey(Zomato_Delivery_Service, on_delete=models.CASCADE, null=True, blank=True)
+    first_name = models.CharField(max_length=200)
+    middle_name = models.CharField(max_length=200, blank=True)
+    last_name = models.CharField(max_length=200)
+    DOB = models.DateField()
+    gender = models.CharField(max_length=10, choices=gender_choices)
+    phone = PhoneField(blank=False, unique=True)
+    email = models.EmailField(unique=True)
+    active = models.BooleanField(default=False)
+    profile_photo = models.ImageField(upload_to="media/Zomato_Delivery_Service_Boy/profile")
+    Address = models.CharField(max_length=200)
+    city = models.CharField(max_length=20)
+    state = INStateField(null=True, blank=True)
+    pincode = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
+    get_notified = models.BooleanField(default=True)
+    password = models.CharField(max_length=300, editable=False)
+    qr_code = models.ImageField(upload_to='media/Zomato_Delivery_Service_Boy/qr_codes', blank=True)
+
+    def __str__(self):
+        return "{} {}".format(self.user, self.email)
