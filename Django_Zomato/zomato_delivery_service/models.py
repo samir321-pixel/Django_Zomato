@@ -1,13 +1,11 @@
 from django.db import models
-
-# Create your models here.
 from django.db import models
 from django.core.mail import send_mail
 from phone_field import PhoneField
 from localflavor.in_.models import INStateField
 from djmoney.models.fields import MoneyField
-
 from Django_Zomato.settings import SUPERUSER_EMAIL
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 id_proof = (
     ("Aadhar Card", "Aadhar Card"),
@@ -35,6 +33,7 @@ class Zomato_Delivery_Service(models.Model):
     city = models.CharField(max_length=20)
     state = INStateField(null=True, blank=True)
     pincode = models.PositiveIntegerField(default=0)
+    rating = models.FloatField(validators=[MinValueValidator(0), MaxValueValidator(5)])
     certificates = models.FileField(upload_to="media/Zomato_Delivery_Service/certificates")
     created_at = models.DateTimeField(auto_now=True)
     updated_at = models.DateTimeField(auto_now_add=True)
