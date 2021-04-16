@@ -13,8 +13,8 @@ gender_choices = (
 
 
 class ZomatoCustomer(models.Model):
-    user = models.ForeignKey("users.User", on_delete=models.CASCADE, null=True, blank=True)
-    first_name = models.CharField(max_length=200, unique=True)
+    user = models.OneToOneField("users.User", on_delete=models.CASCADE, null=True, blank=True)
+    first_name = models.CharField(max_length=200)
     middle_name = models.CharField(max_length=200, blank=True)
     last_name = models.CharField(max_length=200)
     DOB = models.DateField()
