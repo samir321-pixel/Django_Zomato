@@ -13,7 +13,6 @@
 * Database
   * SQLite3
 
-dd
 # Installation Setup
 First, clone the repository to your local machine:
 
