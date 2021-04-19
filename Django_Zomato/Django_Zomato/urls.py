@@ -43,6 +43,7 @@ urlpatterns = [
     path('zomato_customer/', include('zomato_customer.urls')),
     path('zomato_restaurant/', include('zomato_restaurant.urls')),
     path('zomato_admin/', include('zomato_admin.urls')),
+    path('zomato_delivery_service/', include('zomato_delivery_service.urls')),
 ]
 urlpatterns += static(settings.MEDIA_URL,
                       document_root=settings.MEDIA_ROOT)

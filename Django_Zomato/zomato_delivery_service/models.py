@@ -53,6 +53,19 @@ class Zomato_Delivery_Service_Notification(models.Model):
     updated_at = models.DateTimeField(auto_now_add=True)
     seen = models.BooleanField(default=False)
 
+    def delivery_service_register(self, zomato_delivery_service, zomato_delivery_service_name, email, from_email):
+        subject = "Registration Successful"
+        message = "Hi {}, Thanks for registering in Zomato Delivery Service. we will soon investigate your profile".format(
+            zomato_delivery_service_name)
+        Zomato_Delivery_Service_Notification.objects.create(zomato_delivery_service=zomato_delivery_service,
+                                                            message=message)
+        try:
+            send_mail(subject, message, from_email, [email])
+        except Exception as e:
+            f = open('logs/zomato_delivery_service/{}.txt'.format(zomato_delivery_service_name), 'w+')
+            f.write("Failed to send Mail to {}  {}.".format(zomato_delivery_service_name, e))
+            f.close()
+
 
 class Zomato_Delivery_Service_Boy(models.Model):
     user = models.OneToOneField("users.User", on_delete=models.CASCADE, null=True, blank=True)

@@ -29,8 +29,7 @@ class Zomato_Delivery_Service_SignUP_View(generics.CreateAPIView):
             username = Unique_Name()
             password = Unique_Password()
             user = User.objects.create_user(username=username,
-                                            last_name=self.request.data['last_name'],
-                                            first_name=self.request.data['first_name'],
+                                            first_name=self.request.data['service_name'],
                                             password=password,
                                             email=self.request.data['email'],
                                             is_zomato_delivery_service=True)
@@ -42,11 +41,11 @@ class Zomato_Delivery_Service_SignUP_View(generics.CreateAPIView):
             data = serializer.save(user=user, active=False)
             try:
                 query = Zomato_Delivery_Service.objects.get(user=user)
-                qrcode_img = qrcode.make(self.request.data['first_name'] + "zomato_delivery_service")
+                qrcode_img = qrcode.make(self.request.data['service_name'] + "zomato_delivery_service")
                 canvas = Image.new('RGB', (290, 290), 'white')
                 draw = ImageDraw.Draw(canvas)
                 canvas.paste(qrcode_img)
-                username = self.request.data['first_name']
+                username = self.request.data['service_name']
                 fname = f'zomato_code-{username}' + '.png'
                 buffer = BytesIO()
                 canvas.save(buffer, 'PNG')
@@ -56,9 +55,9 @@ class Zomato_Delivery_Service_SignUP_View(generics.CreateAPIView):
                 f = open('logs/zomato_delivery_service/{}.txt'.format(self.request.data['first_name']), 'w+')
                 f.write("Failed to create QR code for  {}.".format(e))
                 f.close()
-            # ZomatoEmployeeNotification.employee_register(self=self, zomato_employee=data,
-            #                                              zomato_employee_name=data.first_name,
-            #                                              email=data.email, from_email=EMAIL_HOST_USER)
+            Zomato_Delivery_Service_Notification.delivery_service_register(self=self, zomato_delivery_service=data,
+                                                                           zomato_delivery_service_name=data.service_name,
+                                                                           email=data.email, from_email=EMAIL_HOST_USER)
             return Response(serializer.data, status=201)
         else:
             f = open('logs/zomato_delivery_service/{}.txt'.format(self.request.data['first_name']), 'w+')
