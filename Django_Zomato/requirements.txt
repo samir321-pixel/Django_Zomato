@@ -25,7 +25,7 @@ Pillow==8.1.2
 py-moneyed==0.8.0
 pycparser==2.20
 pyfiglet==0.7
-PyJWT==2.0.1
+PyJWT==2.4.0
 pyparsing==2.4.7
 python-stdnum==1.16
 python3-openid==3.2.0
